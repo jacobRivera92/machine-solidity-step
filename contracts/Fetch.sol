@@ -6,6 +6,7 @@ import "./RiscVConstants.sol";
 import "./RiscVDecoder.sol";
 import "../contracts/MemoryInteractor.sol";
 import "../contracts/PMA.sol";
+import "../contracts/VirtualMemory.sol";
 
 library Fetch {
   // Variable positions on their respective array.
@@ -33,7 +34,7 @@ library Fetch {
 
     //read_pc
     uint64 pc = mi.memoryRead(mmIndex, ShadowAddresses.get_pc());
-    (translateBool, paddr) = translate_virtual_address(mmIndex, mi, pc, RiscVConstants.PTE_XWR_CODE_SHIFT());
+    (translateBool, paddr) = VirtualMemory.translate_virtual_address(mi, mmIndex, pc, RiscVConstants.PTE_XWR_CODE_SHIFT());
 
     //translate_virtual_address failed
     if(!translateBool){
