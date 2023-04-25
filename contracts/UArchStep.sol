@@ -30,10 +30,18 @@ contract UArchStep is IUArchStep, UArchExecuteInsn {
         uint64 ucycle = UArchCompat.readCycle(state);
 
         if (UArchCompat.readHaltFlag(state)) {
+            require(
+                state.accessLogs.current == state.accessLogs.logs.length,
+                "access pointer should match accesses length when halt"
+            );
             return (ucycle, true);
         }
         // early check if ucycle is uint64.max, so it'll be safe to uncheck increment later
         if (ucycle == type(uint64).max) {
+            require(
+                state.accessLogs.current == state.accessLogs.logs.length,
+                "access pointer should match accesses length when cycle is uint64.max"
+            );
             return (ucycle, false);
         }
 
@@ -46,6 +54,10 @@ contract UArchStep is IUArchStep, UArchExecuteInsn {
         }
         UArchCompat.writeCycle(state, ucycle);
 
+        require(
+            state.accessLogs.current == state.accessLogs.logs.length,
+            "access pointer should match accesses length"
+        );
         return (ucycle, false);
     }
 }
