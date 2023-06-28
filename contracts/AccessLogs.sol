@@ -10,13 +10,12 @@
 // CONDITIONS OF ANY KIND, either express or implied. See the License for the
 // specific language governing permissions and limitations under the License.
 
+/// @dev This file is generated from helper_scripts/generate_AccessLogs.sh, one should not modify the content directly
+
 pragma solidity ^0.8.0;
 
 import "./Memory.sol";
-
-///@dev bytes buffer layouts differently for `readWord` and `writeWord`,
-///`readWord` [8 bytes as uint64 value, 32 bytes as drive hash, 61 * 32 bytes as sibling proofs]
-///`writeWord` [32 bytes as old drive hash, 32 * 61 bytes as sibling proofs]
+import "./UArchConstants.sol";
 
 library AccessLogs {
     using AccessLogs for bytes;
@@ -27,6 +26,47 @@ library AccessLogs {
         bytes buffer;
         uint128 pointer;
     }
+
+    /// @notice Swap byte order of unsigned ints with 64 bytes
+    /// @param num number to have bytes swapped
+    function uint64SwapEndian(uint64 num) internal pure returns (uint64) {
+        uint64 output = ((num & 0x00000000000000ff) << 56) |
+            ((num & 0x000000000000ff00) << 40) |
+            ((num & 0x0000000000ff0000) << 24) |
+            ((num & 0x00000000ff000000) << 8) |
+            ((num & 0x000000ff00000000) >> 8) |
+            ((num & 0x0000ff0000000000) >> 24) |
+            ((num & 0x00ff000000000000) >> 40) |
+            ((num & 0xff00000000000000) >> 56);
+
+        return output;
+    }
+
+    function writeBytes32(
+        bytes memory data,
+        uint128 offset,
+        bytes32 val
+    ) internal pure {
+        assembly {
+            mstore(add(data, add(offset, 32)), val)
+        }
+    }
+
+    function toBytes32(
+        bytes memory data,
+        uint128 offset
+    ) internal pure returns (bytes32) {
+        bytes32 temp;
+        // Get 32 bytes from data
+        assembly {
+            temp := mload(add(data, add(offset, 32)))
+        }
+        return temp;
+    }
+
+    ///@dev bytes buffer layouts differently for `readWord` and `writeWord`,
+    ///`readWord` [8 bytes as uint64 value, 32 bytes as drive hash, 61 * 32 bytes as sibling proofs]
+    ///`writeWord` [32 bytes as old drive hash, 32 * 61 bytes as sibling proofs]
 
     //
     // Read methods
@@ -171,42 +211,5 @@ library AccessLogs {
         }
 
         return (drive, nodesCount);
-    }
-
-    /// @notice Swap byte order of unsigned ints with 64 bytes
-    /// @param num number to have bytes swapped
-    function uint64SwapEndian(uint64 num) internal pure returns (uint64) {
-        uint64 output = ((num & 0x00000000000000ff) << 56) |
-            ((num & 0x000000000000ff00) << 40) |
-            ((num & 0x0000000000ff0000) << 24) |
-            ((num & 0x00000000ff000000) << 8) |
-            ((num & 0x000000ff00000000) >> 8) |
-            ((num & 0x0000ff0000000000) >> 24) |
-            ((num & 0x00ff000000000000) >> 40) |
-            ((num & 0xff00000000000000) >> 56);
-
-        return output;
-    }
-
-    function writeBytes32(
-        bytes memory data,
-        uint128 offset,
-        bytes32 val
-    ) internal pure {
-        assembly {
-            mstore(add(data, add(offset, 32)), val)
-        }
-    }
-
-    function toBytes32(
-        bytes memory data,
-        uint128 offset
-    ) internal pure returns (bytes32) {
-        bytes32 temp;
-        // Get 32 bytes from data
-        assembly {
-            temp := mload(add(data, add(offset, 32)))
-        }
-        return temp;
     }
 }
