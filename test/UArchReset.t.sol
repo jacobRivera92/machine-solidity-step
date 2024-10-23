@@ -21,7 +21,7 @@ import "forge-std/StdJson.sol";
 import "forge-std/console.sol";
 import "forge-std/Test.sol";
 
-import "src/UArchConstants.sol";
+import "src/EmulatorConstants.sol";
 import "src/UArchReset.sol";
 import "./BufferAux.sol";
 
@@ -145,12 +145,12 @@ contract UArchReset_Test is Test {
         }
         assertEq(
             rawAccesses[0].addressAccess,
-            UArchConstants.RESET_POSITION,
+            EmulatorConstants.UARCH_STATE_START_ADDRESS,
             "position should be (0x400000)"
         );
         assertEq(
             rawAccesses[0].log2_size,
-            UArchConstants.RESET_ALIGNED_SIZE,
+            EmulatorConstants.UARCH_STATE_LOG2_SIZE,
             "log2Size should be 22"
         );
 
